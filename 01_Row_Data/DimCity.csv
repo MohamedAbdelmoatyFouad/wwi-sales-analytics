@@ -1,0 +1,21 @@
+USE [WWI_Analytics]
+GO
+
+INSERT INTO [stg].[DimCity]
+           ([City_Key]
+           ,[City]
+           ,[State_Province]
+           ,[Country]
+           ,[Sales_Territory]
+           ,[Location]
+           ,[Latest_Recorded_Population])
+     VALUES
+           (<City_Key, nvarchar(50),>
+           ,<City, nvarchar(200),>
+           ,<State_Province, nvarchar(200),>
+           ,<Country, nvarchar(200),>
+           ,<Sales_Territory, nvarchar(200),>
+           ,<Location, nvarchar(400),>
+           ,<Latest_Recorded_Population, nvarchar(50),>)
+GO
+
