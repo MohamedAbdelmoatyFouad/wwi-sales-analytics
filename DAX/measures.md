@@ -10,9 +10,7 @@ Profit             = SUM ( FactSale[Profit] )
 Profit Margin %    = DIVIDE ( [Profit], [Revenue Excl Tax] )
 ```
 
-Margin is divided by revenue **excluding** tax, because profit is already
-computed after tax in this dataset. Dividing by revenue including tax
-understates margin by roughly 1.5 points.
+Margin is divided by revenue **excluding** tax, because profit is computed on the ex-tax price: tax is a pass-through in this data, not part of profit. Dividing by revenue including tax understates margin by 6.5 points (49.92% against 43.42%).
 
 ```dax
 Invoices           = DISTINCTCOUNT ( FactSale[WWI_Invoice_ID] )
