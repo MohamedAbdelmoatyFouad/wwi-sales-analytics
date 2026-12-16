@@ -152,9 +152,10 @@ GO
    4. Section 4 validates the load before anything is trusted.
    5. Section 5 is the analysis: ten business queries, one question each.
 
-   The data is not in this repository. It is the public Wide World
-   Importers sample, and 26,397 rows of INSERT statements would make the
-   script unreadable. Load the extracts into stg.* and run from Section 2.
+   The six extracts are in 01_Row_Data/. FactSale.csv and the four small
+   dimensions are clean CSVs; DimCustomer.csv and DimStockItem.csv carry
+   the junk title row the FIRSTROW = 3 note refers to. Load them into
+   stg.* and run from Section 2.
    --------------------------------------------------------------------- */
 /* =====================================================================
    SECTION 2  |  TYPED TABLES  (staging -> clean, with keys)
