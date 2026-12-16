@@ -321,7 +321,10 @@ SELECT 'stockitem', COUNT(*) FROM dbo.FactSale f
 LEFT JOIN dbo.DimStockItem d ON d.Stock_Item_Key = f.Stock_Item_Key WHERE d.Stock_Item_Key IS NULL
 UNION ALL
 SELECT 'invoicedate', COUNT(*) FROM dbo.FactSale f
-LEFT JOIN dbo.DimDate d ON d.[Date] = f.Invoice_Date_Key WHERE d.[Date] IS NULL;
+LEFT JOIN dbo.DimDate d ON d.[Date] = f.Invoice_Date_Key WHERE d.[Date] IS NULL
+UNION ALL
+SELECT 'salesperson', COUNT(*) FROM dbo.FactSale f
+LEFT JOIN dbo.DimEmployee d ON d.Employee_Key = f.Salesperson_Key WHERE d.Employee_Key IS NULL;
 
 /* =====================================================================
    SECTION 5  |  BUSINESS ANALYSIS
