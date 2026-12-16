@@ -81,6 +81,7 @@ DAX/measures.md         every measure, with the two that are easy to get wrong
 Images/                 the four dashboard pages
 01_Row_Data/            the six CSV extracts
 WWI_Sales_Analytics_Case_Study.pdf   the write-up
+WWI_Sales_Analytics.pbix  the Power BI file behind the four dashboard pages
 ```
 
 The six CSV extracts went into `stg.*` through SSMS Import Flat File, one table
