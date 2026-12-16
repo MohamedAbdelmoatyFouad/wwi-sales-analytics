@@ -79,6 +79,7 @@ Full DAX is in [`DAX/measures.md`](DAX/measures.md).
 SQL/wwi_build.sql       staging, typed tables, keys, the city view, validation, the ten queries
 DAX/measures.md         every measure, with the two that are easy to get wrong
 Images/                 the four dashboard pages
+01_Row_Data/            the six CSV extracts
 WWI_Sales_Analytics_Case_Study.pdf   the write-up
 ```
 
@@ -92,9 +93,7 @@ there the script does the work:
 4. **Section 4** validates the load: row counts per table and an orphan check on every join key.
 5. **Section 5** is the analysis: ten business queries, one question each.
 
-The data itself is not in this repository. It is the public Wide World Importers
-sample, and 26,397 rows of `INSERT` statements would make the script unreadable.
-Load the extracts into `stg.*` yourself and everything from Section 2 runs.
+The six extracts are in `01_Row_Data/`. `FactSale.csv` and the four small dimensions are clean CSVs; `DimCustomer.csv` and `DimStockItem.csv` carry the junk title row that the `FIRSTROW = 3` note refers to. Load them into `stg.*` through SSMS Import Flat File and everything from Section 2 runs
 
 ## What I would do next
 
