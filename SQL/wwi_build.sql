@@ -248,7 +248,7 @@ SELECT TRY_CONVERT(int,Stock_Item_Key), TRY_CONVERT(int,WWI_Stock_Item_ID), Stoc
        TRY_CONVERT(int,Quantity_Per_Outer),
        CASE WHEN TRY_CONVERT(int,Is_Chiller_Stock)=1 THEN 1 ELSE 0 END,
        NULLIF(Barcode,'N/A'), TRY_CONVERT(decimal(18,4),Tax_Rate), TRY_CONVERT(decimal(18,4),Unit_Price),
-       TRY_CONVERT(decimal(18,4),Recommended_Retail_Price), TRY_CONVERT(decimal(18,4),Typical_Weight_Per_Unit),
+       TRY_CONVERT(decimal(18,4),REPLACE(REPLACE(REPLACE(Recommended_Retail_Price,'?',''),',',''),' ','')), TRY_CONVERT(decimal(18,4),Typical_Weight_Per_Unit),
        TRY_CONVERT(decimal(18,4),Discount), TRY_CONVERT(int,Lineage_Key)
 FROM stg.DimStockItem;
 
