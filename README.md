@@ -23,7 +23,7 @@ where is it leaking?** Three numbers answer most of it.
 other two thirds. This is a data capture problem before it is an analysis
 problem, and it is the single most valuable fix available.
 
-**Revenue is concentrated in a handful of stock items.** 68 of 227 items generate 80% of revenue. The top ten are eight bubble wrap SKUs and one void-fill bag, with one exception: the air cushion machine at $1.38M on a 40.0% margin. The third-largest item, 20 mm double-sided bubble wrap, earns $909K at 85.2% margin. Same revenue scale, twice the profitability. The scatter on page 2 plots every item against the 49.92% line so that gap is visible rather than buried in a table.
+**Revenue is concentrated in a handful of stock items.** 68 of 227 items generate 80% of revenue, and the top ten alone are 32.8%. Nine of the ten are packaging consumables: eight bubble wrap SKUs and one void-fill bag. The tenth, and the largest item overall, is the air cushion machine at $1.38M on a 40.0% margin. The third-largest item, 20 mm double-sided bubble wrap, earns $909K at 85.2% margin. Same revenue scale, twice the profitability. The scatter on page 2 plots every item against the 49.92% line so that gap is visible rather than buried in a table.
 
 **The footprint is 75 cities across 6 states**, and it is western. Akhiok,
 Alaska is the top city at $624K. The top ten cities are 15.6% of revenue, so
