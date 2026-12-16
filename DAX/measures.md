@@ -15,7 +15,8 @@ Margin is divided by revenue **excluding** tax, because profit is computed on th
 ```dax
 Invoices           = DISTINCTCOUNT ( FactSale[WWI_Invoice_ID] )
 Avg Invoice        = DIVIDE ( [Revenue], [Invoices] )
-Items Sold         = DISTINCTCOUNT ( FactSale[Stock_Item_Key] )
+Stock Items Sold   = DISTINCTCOUNT ( FactSale[Stock_Item_Key] )   -- 227 distinct items, not units
+Units Sold         = SUM ( FactSale[Quantity] )                   -- 1,028,670
 
 Unknown Customer % =
 VAR UnknownRev = CALCULATE ( [Revenue], DimCustomer[Customer_Key] = 0 )
