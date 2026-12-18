@@ -11,12 +11,14 @@
    2. DimCustomer Valid From / Valid To were destroyed in the CSV export
       (Excel artifacts). The customer dimension is therefore treated as
       Type 1 (current state). Credit Limit is recoverable and is cleaned.
-   3. DimCity holds 13,028 rows for 3,594 real cities. Each city appears
-      once per load with a NEW City Key, so City Key identifies a
-      version, not a city. City-level analysis must group on
+   3. DimCity holds 13,028 rows for 3,594 distinct city-state pairs. The
+      extract contains multiple city versions, so City Key identifies a
+      version, not a unique place. City-level analysis must group on
       City + State_Province, never on City Key alone.
    4. DimCustomer and DimStockItem CSVs carry a junk title row before the
-      real header, hence FIRSTROW = 3 for those two files.
+      real header. FIRSTROW = 3 is a BULK INSERT option for those two
+      files, not a switch implemented in this script; prefer removing the
+      title rows from local copies before import.
    ===================================================================== */
 
 IF DB_ID('WWI_Analytics') IS NULL
@@ -142,20 +144,22 @@ GO
 /* ---------------------------------------------------------------------
    HOW THIS DATABASE WAS BUILT
    ---------------------------------------------------------------------
-   1. The six CSV extracts were imported into stg.* with SSMS
-      Import Flat File, one table per extract. Every staging column is
-      nvarchar, so nothing can fail on load. The DDL in Section 1 below
-      is the shape that import produced; you can let the wizard make it.
+   1. The six CSV extracts were imported into stg.* with SSMS Import Flat
+      File, one table per extract. Every staging column is nvarchar. Text
+      staging avoids early type inference, not malformed-file or import
+      errors. Run Section 1 once, before loading, to create the database
+      and the staging tables. The DDL in Section 1 below is the shape that
+      import produced; you can let the wizard make it.
    2. Section 2 casts staging into typed dbo.* tables and adds the
       primary keys and the five foreign keys on FactSale.
    3. Section 3 creates vw_DimCity_Unique, the de-duplicated city view.
    4. Section 4 validates the load before anything is trusted.
    5. Section 5 is the analysis: ten business queries, one question each.
 
-   The six extracts are in 01_Row_Data/. FactSale.csv and the four small
-   dimensions are clean CSVs; DimCustomer.csv and DimStockItem.csv carry
-   the junk title row the FIRSTROW = 3 note refers to. Load them into
-   stg.* and run from Section 2.
+   The six extracts are in 01_Row_Data/. DimCustomer.csv and DimStockItem.csv
+   carry the junk title row the FIRSTROW = 3 note refers to. Load them into
+   stg.* and run from Section 2. Do not run Section 1 again after import:
+   it drops and recreates the staging tables.
    --------------------------------------------------------------------- */
 /* =====================================================================
    SECTION 2  |  TYPED TABLES  (staging -> clean, with keys)
@@ -280,10 +284,11 @@ GO
    SECTION 3  |  VIEWS
    ===================================================================== */
 
-/* One row per real city. ROW_NUMBER keeps the LATEST version (highest
-   City Key = latest load), which is the correct rule for current
-   attributes. This view is for describing / counting cities, NOT for
-   joining the fact table: invoices point at older versions. */
+/* One row per city/state/country/territory: ROW_NUMBER keeps the highest
+   City Key as a representative version. The CSV carries no validity dates,
+   so there is no way to prove that version is current. This view is for
+   describing / counting places, NOT for joining the fact table: invoices
+   point at older versions, so join FactSale on the original City Key. */
 CREATE OR ALTER VIEW dbo.vw_DimCity_Unique AS
 WITH Ranked AS (
     SELECT City_Key, City, State_Province, Country, Sales_Territory, Location,
@@ -332,7 +337,7 @@ LEFT JOIN dbo.DimEmployee d ON d.Employee_Key = f.Salesperson_Key WHERE d.Employ
    are noted from the current dataset so the numbers can be re-checked.
    ===================================================================== */
 
--- Q1  How big is the business? (revenue, cost of goods, profit, margin)
+-- Q1  How big is the business? (revenue, profit, margin)
 --     Expected: 22,855,077.65 / 19,879,592.80 / 9,923,891.70 / 49.92%
 SELECT
     SUM(Total_Including_Tax)                                   AS Revenue_Incl_Tax,
@@ -400,7 +405,7 @@ JOIN dbo.DimCustomer c ON c.Customer_Key = f.Customer_Key
 GROUP BY c.Category
 ORDER BY Revenue DESC;
 
--- Q7  Dry goods vs chilled goods (chilled is a small, costly tail)
+-- Q7  Dry goods vs chilled goods (chilled is a small tail by units and share)
 --     Expected: 1,014,318 dry vs 14,352 chiller units
 SELECT SUM(Total_Dry_Items) AS Dry_Units, SUM(Total_Chiller_Items) AS Chiller_Units,
        CAST(SUM(Total_Chiller_Items)*100.0/NULLIF(SUM(Total_Dry_Items)+SUM(Total_Chiller_Items),0) AS decimal(6,2)) AS Chiller_Share_Pct
@@ -424,8 +429,8 @@ GROUP BY s.Stock_Item
 HAVING SUM(f.Total_Including_Tax) > 100000
 ORDER BY Margin_Pct ASC;
 
--- Q10 Salesperson performance (only the flag from the dimension is usable,
---     because DimEmployee's Valid From/To were lost in the export)
+-- Q10 Salesperson performance (group by employee name; DimEmployee's
+--     Valid From/To were lost in the export, so they are not usable)
 SELECT e.Employee,
        SUM(f.Total_Including_Tax) AS Revenue,
        SUM(f.Profit)              AS Profit,
